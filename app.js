@@ -345,6 +345,20 @@ function selectPlaced(el) {
   syncInlineUi();
 }
 
+function isPlacedCollageTarget(target) {
+  if (!target || !(target instanceof Element)) return false;
+  return Boolean(target.closest(".placed-banana, .placed-sticker, .placed-shape"));
+}
+
+function clearPosterSelection() {
+  const hadShape = Boolean(shapesApi?.getSelectedShape?.());
+  const hadPlaced = Boolean(selectedPlaced);
+  if (!hadShape && !hadPlaced) return;
+  selectPlaced(null);
+  deselectShape();
+  clearSelectionColorLeft();
+}
+
 function removePlaced(el) {
   if (!el) return;
   if (selectedPlaced === el) {
@@ -644,8 +658,7 @@ exportDownloadBtn?.addEventListener("click", async () => {
       format,
       dpi,
       onPrepare: async () => {
-        selectPlaced(null);
-        deselectShape();
+        clearPosterSelection();
         canvasEl.classList.add("is-exporting");
         selectionColorLeftEl?.classList.add("is-exporting");
         await posterColorApi?.ensureExportReady?.();
@@ -679,20 +692,10 @@ inlineEl?.addEventListener("pointerdown", (event) => {
   event.stopPropagation();
 });
 
-canvasEl.addEventListener("pointerdown", (event) => {
-  if (event.target.closest(".placed-inline")) return;
-  if (event.target.closest(".selection-color-left")) return;
-  if (shapesApi?.onCanvasPointerDown(event.target)) return;
-  if (
-    event.target === canvasEl ||
-    event.target === textureEl ||
-    event.target === bananaLayerEl ||
-    event.target === shapeLayerEl ||
-    event.target === layerEl
-  ) {
-    selectPlaced(null);
-    deselectShape();
-  }
+posterArtboardEl?.addEventListener("pointerdown", (event) => {
+  if (event.button != null && event.button !== 0) return;
+  if (isPlacedCollageTarget(event.target)) return;
+  clearPosterSelection();
 });
 
 window.addEventListener("resize", () => positionInlineControls());
@@ -722,8 +725,7 @@ document.addEventListener("keydown", (event) => {
   }
   if (event.key === "Escape") {
     event.preventDefault();
-    selectPlaced(null);
-    clearSelectionColorLeft();
+    clearPosterSelection();
   }
 });
 
