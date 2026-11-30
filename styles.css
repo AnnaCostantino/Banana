@@ -140,6 +140,8 @@ button {
   overflow: hidden;
   background: #f4df3a;
   border-radius: 0;
+  cursor: default;
+  touch-action: none;
 }
 
 .canvas-ui-chrome {
